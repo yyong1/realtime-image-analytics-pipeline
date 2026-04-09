@@ -1,0 +1,56 @@
+{
+    "image_path": "C:\\Users\\Desktop-pc\\Desktop\\val2017\\000000002149.jpg",
+    "dimensions": {
+        "width": 640,
+        "height": 427
+    },
+    "recognized_objects": [
+        {
+            "label": "apple",
+            "confidence": 0.715130627155304,
+            "box": [
+                88,
+                90,
+                250,
+                234
+            ]
+        },
+        {
+            "label": "apple",
+            "confidence": 0.6937230825424194,
+            "box": [
+                333,
+                75,
+                252,
+                252
+            ]
+        },
+        {
+            "label": "apple",
+            "confidence": 0.6648918986320496,
+            "box": [
+                234,
+                309,
+                176,
+                76
+            ]
+        }
+    ],
+    "dominant_colors": [
+        [
+            3,
+            27,
+            29
+        ],
+        [
+            154,
+            194,
+            208
+        ],
+        [
+            34,
+            137,
+            130
+        ]
+    ]
+}
