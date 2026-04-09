@@ -1,0 +1,9 @@
+.git
+.gitignore
+.idea
+.venv
+__pycache__/
+*.py[cod]
+*.log
+.env
+docker-compose.yml
