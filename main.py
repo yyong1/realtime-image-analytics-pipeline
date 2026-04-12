@@ -87,9 +87,19 @@ def ensure_env() -> None:
         err(".env file not found.")
         info("Create it before running the pipeline:")
         info("  cp .env.example .env")
-        info("  # then edit .env and set KAFKA_BROKER, ES_HOST, IMAGE_DIR, etc.")
+        info("  # then edit .env and fill in AWS credentials and S3/EMR settings")
         sys.exit(1)
     ok(".env present")
+
+    # Auto-generate Kafka cluster ID if still set to the placeholder value.
+    # KRaft mode requires a valid base64-encoded UUID — Kafka won't start without it.
+    import base64, uuid as _uuid
+    content = env_file.read_text()
+    if "REPLACE_WITH_A_STABLE_KRAFT_CLUSTER_ID" in content:
+        cluster_id = base64.urlsafe_b64encode(_uuid.uuid4().bytes).decode().rstrip("=")
+        content = content.replace("REPLACE_WITH_A_STABLE_KRAFT_CLUSTER_ID", cluster_id)
+        env_file.write_text(content)
+        ok(f"Kafka cluster ID generated: {cluster_id}")
 
 
 def install_dependencies() -> None:
@@ -120,13 +130,14 @@ def check_docker() -> None:
 
 def start_docker() -> None:
     step("Step 1 — Starting Docker services (Kafka · Elasticsearch · Kibana)")
+    info("Pulling images if needed — may take several minutes on first run…")
+    # No capture_output so docker pull progress is visible to the user
     result = subprocess.run(
         DOCKER_COMPOSE_CMD + ["up", "-d"],
-        cwd=ROOT, capture_output=True, text=True
+        cwd=ROOT,
     )
     if result.returncode != 0:
-        err("docker compose up failed:")
-        print(result.stderr)
+        err("docker compose up failed — check the output above")
         sys.exit(1)
     ok("Docker services started")
 
