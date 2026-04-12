@@ -29,7 +29,7 @@ services:
       - kafka_data:/var/lib/kafka/data
 
   elasticsearch:
-    image: ${ELASTICSEARCH_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch:8.13.4}
+    image: ${ELASTICSEARCH_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch:8.15.3}
     container_name: elasticsearch
     ports:
       - "${ELASTICSEARCH_PORT:-9200}:9200"
@@ -47,7 +47,7 @@ services:
       start_period: 30s
 
   kibana:
-    image: ${KIBANA_IMAGE:-docker.elastic.co/kibana/kibana:8.13.4}
+    image: ${KIBANA_IMAGE:-docker.elastic.co/kibana/kibana:8.15.3}
     container_name: kibana
     ports:
       - "${KIBANA_PORT:-5601}:5601"
@@ -57,6 +57,59 @@ services:
       elasticsearch:
         condition: service_healthy
 
+# SCALE: 3-broker cluster — uncomment kafka2 and kafka3 services below
+# Make sure to also update .env KAFKA_BROKER, KAFKA_CONTROLLER_QUORUM_VOTERS,
+# and replication factors as described in .env.example.
+#
+#  kafka2:
+#    image: ${KAFKA_IMAGE:-confluentinc/cp-kafka:7.9.0}
+#    container_name: kafka2
+#    hostname: kafka2
+#    ports:
+#      - "9094:9094"
+#    environment:
+#      KAFKA_NODE_ID: 2
+#      KAFKA_PROCESS_ROLES: broker,controller
+#      KAFKA_CONTROLLER_QUORUM_VOTERS: ${KAFKA_CONTROLLER_QUORUM_VOTERS:-1@kafka:9093,2@kafka2:9093,3@kafka3:9093}
+#      KAFKA_LISTENERS: PLAINTEXT://kafka2:29092,PLAINTEXT_HOST://0.0.0.0:9094,CONTROLLER://kafka2:9093
+#      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka2:29092,PLAINTEXT_HOST://localhost:9094
+#      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+#      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+#      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+#      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: ${KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR:-3}
+#      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: ${KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR:-3}
+#      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: ${KAFKA_TRANSACTION_STATE_LOG_MIN_ISR:-2}
+#      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+#      CLUSTER_ID: "${KAFKA_CLUSTER_ID:-MkU3OEVBNTcwNTJENDM2Qk}"
+#    volumes:
+#      - kafka2_data:/var/lib/kafka/data
+#
+#  kafka3:
+#    image: ${KAFKA_IMAGE:-confluentinc/cp-kafka:7.9.0}
+#    container_name: kafka3
+#    hostname: kafka3
+#    ports:
+#      - "9096:9096"
+#    environment:
+#      KAFKA_NODE_ID: 3
+#      KAFKA_PROCESS_ROLES: broker,controller
+#      KAFKA_CONTROLLER_QUORUM_VOTERS: ${KAFKA_CONTROLLER_QUORUM_VOTERS:-1@kafka:9093,2@kafka2:9093,3@kafka3:9093}
+#      KAFKA_LISTENERS: PLAINTEXT://kafka3:29092,PLAINTEXT_HOST://0.0.0.0:9096,CONTROLLER://kafka3:9093
+#      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka3:29092,PLAINTEXT_HOST://localhost:9096
+#      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+#      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+#      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+#      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: ${KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR:-3}
+#      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: ${KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR:-3}
+#      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: ${KAFKA_TRANSACTION_STATE_LOG_MIN_ISR:-2}
+#      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+#      CLUSTER_ID: "${KAFKA_CLUSTER_ID:-MkU3OEVBNTcwNTJENDM2Qk}"
+#    volumes:
+#      - kafka3_data:/var/lib/kafka/data
+
 volumes:
   kafka_data:
+  # SCALE: uncomment when kafka2/kafka3 services are enabled
+  # kafka2_data:
+  # kafka3_data:
   elasticsearch_data:

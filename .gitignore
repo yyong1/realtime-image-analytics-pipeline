@@ -34,3 +34,22 @@ htmlcov/
 # OS files
 .DS_Store
 Thumbs.db
+
+# YOLO model files (large binaries — download via main.py)
+*.weights
+*.cfg
+
+# opencv/main.py standalone output
+metadata.json
+
+# Dataset images and processed metadata (large data, not source code)
+data/images/
+data/metadata/
+data/output/
+data/*.zip
+
+# Elasticsearch / Kibana local data volumes (created by docker compose)
+elasticsearch-data/
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/

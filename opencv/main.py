@@ -3,14 +3,16 @@ import numpy as np
 import os
 import json
 import sys
+from pathlib import Path
 from sklearn.cluster import KMeans
 import urllib.request
 
-# YOLOv4-tiny model URLs and local file paths
+# YOLOv4-tiny model URLs and local file paths — always relative to opencv/ directory
+_DIR = Path(__file__).resolve().parent
 CFG_URL = "https://raw.githubusercontent.com/AlexeyAB/darknet/master/cfg/yolov4-tiny.cfg"
 WEIGHTS_URL = "https://github.com/AlexeyAB/darknet/releases/download/darknet_yolo_v4_pre/yolov4-tiny.weights"
-CFG_PATH = "yolov4-tiny.cfg"
-WEIGHTS_PATH = "yolov4-tiny.weights"
+CFG_PATH = str(_DIR / "yolov4-tiny.cfg")
+WEIGHTS_PATH = str(_DIR / "yolov4-tiny.weights")
 
 
 # Download file if it doesn't exist
@@ -132,8 +134,7 @@ def publish_metadata(metadata, output_file="metadata.json"):
 
 if __name__ == "__main__":
     # Prefer a CLI argument or IMAGE_PATH env var so the script is easier to reuse.
-    default_image_path = r"C:\Users\Desktop-pc\Desktop\val2017\000000002149.jpg"
-    IMAGE_PATH = sys.argv[1] if len(sys.argv) > 1 else os.getenv("IMAGE_PATH", default_image_path)
+    IMAGE_PATH = sys.argv[1] if len(sys.argv) > 1 else os.getenv("IMAGE_PATH", "")
 
     if not os.path.exists(IMAGE_PATH):
         print(f"Input image '{IMAGE_PATH}' not found. Please provide an image file.")
