@@ -91,15 +91,6 @@ def ensure_env() -> None:
         sys.exit(1)
     ok(".env present")
 
-    # Auto-generate Kafka cluster ID if still set to the placeholder value.
-    # KRaft mode requires a valid base64-encoded UUID — Kafka won't start without it.
-    import base64, uuid as _uuid
-    content = env_file.read_text()
-    if "REPLACE_WITH_A_STABLE_KRAFT_CLUSTER_ID" in content:
-        cluster_id = base64.urlsafe_b64encode(_uuid.uuid4().bytes).decode().rstrip("=")
-        content = content.replace("REPLACE_WITH_A_STABLE_KRAFT_CLUSTER_ID", cluster_id)
-        env_file.write_text(content)
-        ok(f"Kafka cluster ID generated: {cluster_id}")
 
 
 def install_dependencies() -> None:
