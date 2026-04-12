@@ -96,7 +96,7 @@ def ensure_env() -> None:
 def install_dependencies() -> None:
     info("Installing / verifying dependencies from requirements.txt …")
     result = subprocess.run(
-        [sys.executable, "-m", "pip", "install", "-r", str(ROOT / "requirements.txt"), "-q"],
+        [sys.executable, "-m", "pip", "install", "-r", str(ROOT / "requirements.txt"), "-q", "--break-system-packages"],
         cwd=ROOT,
     )
     if result.returncode != 0:
@@ -119,8 +119,20 @@ def check_docker() -> None:
 # Step 1 – Docker services
 # ─────────────────────────────────────────────────────────────────────────────
 
-def start_docker() -> None:
+def reset_kafka_volume() -> None:
+    """Remove Kafka container and its data volume so KRaft starts with a clean cluster ID."""
+    subprocess.run(DOCKER_COMPOSE_CMD + ["rm", "-f", "kafka"], cwd=ROOT, capture_output=True)
+    # Volume name follows Docker Compose convention: <project>_kafka_data
+    project = ROOT.name.lower().replace(" ", "-").replace("_", "-")
+    vol = f"{project}_kafka_data"
+    subprocess.run(["docker", "volume", "rm", vol], capture_output=True)
+    ok("Kafka volume reset (fresh cluster ID)")
+
+
+def start_docker(keep_kafka_volume: bool = False) -> None:
     step("Step 1 — Starting Docker services (Kafka · Elasticsearch · Kibana)")
+    if not keep_kafka_volume:
+        reset_kafka_volume()
     info("Pulling images if needed — may take several minutes on first run…")
     # No capture_output so docker pull progress is visible to the user
     result = subprocess.run(
@@ -504,6 +516,8 @@ def parse_args() -> argparse.Namespace:
                    help="Keep Docker services running after --once completes")
     p.add_argument("--drain-time", type=int, default=60,
                    help="Seconds to wait for consumer to drain after producer finishes (--once only)")
+    p.add_argument("--keep-kafka-docker-volume", action="store_true",
+                   help="Skip Kafka volume reset on startup (keeps existing topic data and cluster ID)")
     return p.parse_args()
 
 
@@ -533,7 +547,7 @@ def main() -> None:
     install_dependencies()
     check_docker()
 
-    start_docker()
+    start_docker(keep_kafka_volume=args.keep_kafka_docker_volume)
     wait_for_services()
 
     download_yolo_model()
