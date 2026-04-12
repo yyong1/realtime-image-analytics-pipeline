@@ -113,7 +113,7 @@ Copy `.jpg`, `.jpeg`, `.png`, or `.bmp` files into `data/images/`.
 ### 6. Run the pipeline
 
 ```bash
-python main.py
+python main.py --once --emr --keep-docker
 ```
 
 Dependencies install automatically on first run. YOLO model weights (~23 MB) download automatically.
