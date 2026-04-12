@@ -1,8 +1,7 @@
-opencv-python>=4.9.0
 numpy>=2.0.0
+opencv-python>=4.10.0
 elasticsearch>=8.13.0,<9.0.0
 boto3>=1.34.0
-requests>=2.31.0
 kafka-python>=2.0.0
 scikit-learn>=1.4.0
 python-dotenv>=1.0.0
